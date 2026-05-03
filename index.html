@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel & Analyse — Data Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafaf8;--surface:#f3f1ed;--surface2:#e9e6e0;--border:#dcd9d2;--border2:#c8c4bb;
+  --accent:#217346;--accent-bg:#f0fdf4;--accent-border:#86efac;--accent-text:#166534;
+  --text:#1c1917;--text2:#57534e;--text3:#a8a29e;
+  --code-bg:#f5f3ef;--code-border:#e2dfd8;
+  --success-bg:#f0fdf4;--success-border:#bbf7d0;--success-text:#166534;
+  --danger-bg:#fff1f2;--danger-border:#fecdd3;--danger-text:#9f1239;
+  --info-bg:#f0f9ff;--info-border:#bae6fd;--info-text:#0c4a6e;
+  --warn-bg:#fffbeb;--warn-border:#fde68a;--warn-text:#92400e;
+  --radius:8px;--radius-sm:5px;
+  --serif:'Lora',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'DM Mono','SFMono-Regular',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.layout{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.sidebar{background:var(--surface);border-right:1.5px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.sidebar-header{padding:1.5rem 1.125rem 1rem;border-bottom:1.5px solid var(--border)}
+.sidebar-eyebrow{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;font-family:var(--mono)}
+.sidebar-title{font-size:16px;font-weight:600;color:var(--text);line-height:1.25;font-family:var(--serif)}
+.sidebar-meta{font-size:12px;color:var(--text3);margin-top:4px;font-family:var(--mono)}
+.section-label{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:14px 14px 4px;font-family:var(--mono)}
+.nav-item{display:flex;align-items:flex-start;gap:10px;padding:7px 10px;cursor:pointer;border-radius:var(--radius-sm);margin:1px 8px;transition:background .12s}
+.nav-item:hover{background:var(--surface2)}
+.nav-item.active{background:var(--accent-bg)}
+.nav-item.active .nav-label{color:var(--accent-text);font-weight:500}
+.nav-item.active .nav-num{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav-item.done .nav-num{background:#dcfce7;color:#15803d;border-color:#86efac}
+.nav-num{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border2);background:var(--bg);color:var(--text3);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;font-family:var(--mono)}
+.nav-label{font-size:13px;color:var(--text2);line-height:1.35}
+.nav-sub{font-size:11px;color:var(--text3);margin-top:1px;font-family:var(--mono)}
+.sidebar-footer{padding:12px 14px 16px;border-top:1.5px solid var(--border);margin-top:auto}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:6px;font-family:var(--mono)}
+.prog-track{height:3px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s ease}
+.main{padding:2.75rem 3.25rem 5rem;max-width:840px}
+.page{display:none}.page.active{display:block;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page-eyebrow{font-size:11px;font-weight:500;color:var(--accent);margin-bottom:8px;letter-spacing:.05em;font-family:var(--mono)}
+.page-h1{font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin-bottom:8px;font-family:var(--serif)}
+.page-intro{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:1.75rem;padding-bottom:1.5rem;border-bottom:1.5px solid var(--border)}
+h2{font-size:17px;font-weight:600;color:var(--text);margin:2rem 0 .75rem;font-family:var(--serif)}
+h3{font-size:11px;font-weight:500;color:var(--text3);margin:1.5rem 0 .5rem;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono)}
+p{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:.875rem}
+ul,ol{padding-left:1.25rem;margin-bottom:.875rem}
+li{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:3px}
+strong{color:var(--text);font-weight:600}
+code{font-family:var(--mono);font-size:12px;background:var(--code-bg);border:1px solid var(--code-border);padding:1px 5px;border-radius:4px;color:var(--text)}
+.callout{display:flex;gap:10px;padding:10px 13px;border-radius:var(--radius-sm);font-size:13px;line-height:1.6;margin-bottom:.875rem;border:1px solid}
+.callout-icon{flex-shrink:0;margin-top:1px}
+.callout.tip{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent-text)}
+.callout.info{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-text)}
+.callout.success{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}
+.def-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.def-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:.875rem 1rem}
+.def-term{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;font-family:var(--serif)}
+.def-body{font-size:13px;color:var(--text2);line-height:1.55}
+.def-ex{font-size:12px;color:var(--text3);margin-top:5px;font-style:italic}
+.card-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:1.25rem;border-radius:var(--radius);overflow:hidden;border:1.5px solid var(--border)}
+.card-table th{background:var(--surface2);padding:8px 12px;text-align:left;font-weight:600;font-size:12px;color:var(--text2);border-bottom:1.5px solid var(--border)}
+.card-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.card-table tr:last-child td{border-bottom:none}
+.card-table tr:nth-child(even) td{background:var(--surface)}
+.card-table td:first-child{font-family:var(--mono);font-size:12px;color:var(--text);font-weight:500}
+.code-wrap{border:1.5px solid var(--code-border);border-radius:var(--radius);overflow:hidden;margin:.75rem 0 1.25rem}
+.code-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--surface2);border-bottom:1.5px solid var(--code-border)}
+.code-lang{font-size:11px;font-weight:500;color:var(--text3);font-family:var(--mono);letter-spacing:.04em}
+.copy-btn{font-size:11px;font-family:var(--sans);font-weight:500;color:var(--text3);background:transparent;border:1px solid var(--border2);border-radius:5px;padding:2px 9px;cursor:pointer;transition:all .12s}
+.copy-btn:hover{color:var(--text);border-color:var(--text3)}
+.copy-btn.copied{color:var(--success-text);border-color:var(--success-border);background:var(--success-bg)}
+pre{background:var(--code-bg);padding:1rem 1.125rem;font-size:12.5px;font-family:var(--mono);line-height:1.75;overflow-x:auto;color:var(--text)}
+pre .kw{color:#7c3aed;font-weight:500}
+pre .fn{color:var(--accent-text)}
+pre .str{color:#166534}
+pre .cm{color:var(--text3)}
+/* Excel mockup table */
+.xl-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin:.875rem 0 1.25rem}
+.xl-toolbar{background:#217346;padding:6px 12px;display:flex;align-items:center;gap:8px}
+.xl-title{color:#fff;font-size:12px;font-weight:600;font-family:var(--sans)}
+.xl-table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+.xl-table th{background:#e8f5e9;padding:4px 10px;text-align:center;font-weight:700;color:#1c1917;border:1px solid #c8e6c9;font-size:11px}
+.xl-table td{padding:4px 10px;border:1px solid #ddd;color:var(--text2)}
+.xl-table td.row-num{background:#e8f5e9;font-weight:700;color:#1c1917;text-align:center;border:1px solid #c8e6c9}
+.xl-table td.hl{background:#fff9c4}
+.xl-table td.formula{background:#e3f2fd;color:#1565c0;font-style:italic}
+.xl-table tr:nth-child(even) td:not(.row-num){background:#fafafa}
+/* Step badges */
+.step-list{display:flex;flex-direction:column;gap:12px;margin-bottom:1.25rem}
+.step-item{display:flex;gap:12px;align-items:flex-start}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--mono);margin-top:1px}
+.step-body{flex:1}
+.step-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.step-desc{font-size:13px;color:var(--text2);line-height:1.55}
+/* Quiz */
+.quiz-block{margin-bottom:1.25rem}
+.quiz-q{font-size:14px;font-weight:500;color:var(--text);margin-bottom:8px;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:6px}
+.quiz-opt{width:100%;text-align:left;padding:9px 13px;font-size:13px;font-family:var(--sans);background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);cursor:pointer;transition:all .1s}
+.quiz-opt:hover:not(:disabled){border-color:var(--accent-border);background:var(--accent-bg);color:var(--text)}
+.quiz-opt.correct{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text);font-weight:500}
+.quiz-opt.wrong{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text)}
+.quiz-fb{margin-top:8px;padding:9px 12px;border-radius:var(--radius-sm);font-size:13px;line-height:1.55;display:none;border:1px solid}
+.quiz-fb.show.ok{display:block;background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}
+.quiz-fb.show.ko{display:block;background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text)}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:2.25rem;padding-top:1.25rem;border-top:1.5px solid var(--border)}
+.btn{padding:8px 18px;font-size:13px;font-family:var(--sans);font-weight:500;border-radius:var(--radius-sm);cursor:pointer;transition:all .12s;border:1.5px solid}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:#1a5c38;border-color:#b83708}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.dl-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px 20px;font-size:14px;font-weight:600;font-family:var(--sans);cursor:pointer;text-decoration:none;margin:1rem 0 1.5rem;transition:background .12s}
+.dl-btn:hover{background:#1a5c38}
+.dl-btn svg{width:16px;height:16px;fill:#fff;flex-shrink:0}
+.insight-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:.75rem}
+.insight-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-family:var(--mono);margin-bottom:4px}
+.insight-text{font-size:13px;color:var(--text2);line-height:1.55}
+.final-card{background:var(--success-bg);border:1.5px solid var(--success-border);border-radius:var(--radius);padding:2rem;text-align:center;margin-top:1.5rem}
+.final-title{font-size:18px;font-weight:600;color:var(--success-text);margin-bottom:6px;font-family:var(--serif)}
+.final-sub{font-size:13px;color:#166534;opacity:.85;max-width:440px;margin:0 auto;line-height:1.6}
+.xl-wrap{background:#fff;border:1.5px solid #c5c5c5;border-radius:6px;overflow:hidden;margin:.875rem 0 1.25rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.xl-bar{background:#217346;padding:5px 12px;display:flex;align-items:center;gap:6px}
+.xl-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+.xl-bar-title{color:#fff;font-size:11px;font-weight:600;font-family:var(--sans);margin-left:4px}
+.xl-table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+.xl-table th{background:#e8f5e9;padding:4px 10px;text-align:center;font-weight:700;color:#1b5e20;border:1px solid #a5d6a7;font-size:11px}
+.xl-table td{padding:4px 10px;border:1px solid #e0e0e0;color:var(--text2)}
+.xl-table td.rn{background:#e8f5e9;font-weight:700;color:#1b5e20;text-align:center;border:1px solid #a5d6a7;width:28px}
+.xl-table td.hl{background:#fff9c4}
+.xl-table td.formula{background:#e3f2fd;color:#1565c0;font-style:italic}
+.xl-table td.red{background:#ffebee;color:#c62828}
+.xl-table td.green{background:#e8f5e9;color:#1b5e20;font-weight:600}
+.xl-table tr:nth-child(even) td:not(.rn){background:#fafafa}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto}.def-grid{grid-template-columns:1fr}.main{padding:1.5rem 1.25rem 3rem}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-eyebrow">Data Monitor · B1 · 5 mai</div>
+    <div class="sidebar-title">Excel &amp;<br>Analyse de données</div>
+    <div class="sidebar-meta">Séance de 3h30</div>
+  </div>
+  <div class="section-label">Fondamentaux</div>
+  <div class="nav-item active" onclick="goPage(0)" id="nav0"><div class="nav-num">1</div><div><div class="nav-label">Le jeu de données</div><div class="nav-sub">CSV + import + nettoyage</div></div></div>
+  <div class="nav-item" onclick="goPage(1)" id="nav1"><div class="nav-num">2</div><div><div class="nav-label">Tris, filtres & mise en forme</div><div class="nav-sub">explorer et visualiser</div></div></div>
+  <div class="nav-item" onclick="goPage(2)" id="nav2"><div class="nav-num">3</div><div><div class="nav-label">Formules essentielles</div><div class="nav-sub">MOYENNE, MAX, NB.SI, MOYENNE.SI.ENS</div></div></div>
+  <div class="nav-item" onclick="goPage(3)" id="nav3"><div class="nav-num">4</div><div><div class="nav-label">Formules conditionnelles</div><div class="nav-sub">SI, SI.ENS, SIERREUR</div></div></div>
+  <div class="nav-item" onclick="goPage(4)" id="nav4"><div class="nav-num">5</div><div><div class="nav-label">Recherche & croisement</div><div class="nav-sub">RECHERCHEV, XLOOKUP</div></div></div>
+  <div class="nav-item" onclick="goPage(5)" id="nav5"><div class="nav-num">6</div><div><div class="nav-label">Tableaux croisés dynamiques</div><div class="nav-sub">agréger, croiser, résumer</div></div></div>
+  <div class="nav-item" onclick="goPage(6)" id="nav6"><div class="nav-num">7</div><div><div class="nav-label">Graphiques & Sparklines</div><div class="nav-sub">visualiser les tendances</div></div></div>
+  <div class="section-label">Analyse Data Monitor</div>
+  <div class="nav-item" onclick="goPage(7)" id="nav7"><div class="nav-num">8</div><div><div class="nav-label">Analyse des prix</div><div class="nav-sub">positionnement concurrentiel</div></div></div>
+  <div class="nav-item" onclick="goPage(8)" id="nav8"><div class="nav-num">9</div><div><div class="nav-label">Analyse qualité & catalogue</div><div class="nav-sub">notes, avis, gaps</div></div></div>
+  <div class="nav-item" onclick="goPage(9)" id="nav9"><div class="nav-num">10</div><div><div class="nav-label">Produire des insights</div><div class="nav-sub">du chiffre à la reco</div></div></div>
+  <div class="nav-item" onclick="goPage(10)" id="nav10"><div class="nav-num">11</div><div><div class="nav-label">Quiz de validation</div><div class="nav-sub">12 questions</div></div></div>
+  <div class="sidebar-footer">
+    <div class="prog-label"><span>Progression</span><span id="prog-pct">0 %</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</aside>
+<main class="main">
+
+<!-- PAGE 0 -->
+<div class="page active" id="page0">
+  <div class="page-eyebrow">Fondamentaux 1 / 7</div>
+  <div class="page-h1">Le jeu de données</div>
+  <div class="page-intro">Télécharge le CSV ci-dessous — 50 produits fictifs scrappés sur 4 sources (Amazon, Fnac, Darty, Client). Il reproduit exactement la structure de vos données de projet.</div>
+
+  <a class="dl-btn" href="data:text/csv;base64,77u/bm9tLHNvdXJjZSxjYXRlZ29yaWUscHJpeCxub3RlLG5iX2F2aXMsZW5fc3RvY2ssc2NyYXBlZF9hdAppUGhvbmUgMTUgMTI4R28sQW1hem9uLFNtYXJ0cGhvbmVzLDg0OS4wMCw0LjUsMTI4NCwxLDIwMjUtMDQtMjgKaVBob25lIDE1IDEyOEdvLEZuYWMsU21hcnRwaG9uZXMsODY5LjAwLDQuNCw0MzIsMSwyMDI1LTA0LTI4CmlQaG9uZSAxNSAxMjhHbyxEYXJ0eSxTbWFydHBob25lcyw4NTkuMDAsNC41LDIxOCwxLDIwMjUtMDQtMjgKU2Ftc3VuZyBHYWxheHkgUzI0LEFtYXpvbixTbWFydHBob25lcyw3OTkuMDAsNC4zLDg3NiwxLDIwMjUtMDQtMjgKU2Ftc3VuZyBHYWxheHkgUzI0LEZuYWMsU21hcnRwaG9uZXMsODE5LjAwLDQuMiwzMTIsMSwyMDI1LTA0LTI4ClNhbXN1bmcgR2FsYXh5IFMyNCxEYXJ0eSxTbWFydHBob25lcyw4MDkuMDAsNC4zLDE5OCwwLDIwMjUtMDQtMjgKR29vZ2xlIFBpeGVsIDgsQW1hem9uLFNtYXJ0cGhvbmVzLDY5OS4wMCw0LjYsNTQzLDEsMjAyNS0wNC0yOApHb29nbGUgUGl4ZWwgOCxGbmFjLFNtYXJ0cGhvbmVzLDcxOS4wMCw0LjUsMTg3LDEsMjAyNS0wNC0yOApBaXJQb2RzIFBybyAyLEFtYXpvbixBdWRpbywyNDkuMDAsNC43LDMyNDEsMSwyMDI1LTA0LTI4CkFpclBvZHMgUHJvIDIsRm5hYyxBdWRpbywyNjkuMDAsNC42LDg3NiwxLDIwMjUtMDQtMjgKQWlyUG9kcyBQcm8gMixEYXJ0eSxBdWRpbywyNTkuMDAsNC43LDU0MywxLDIwMjUtMDQtMjgKU29ueSBXSC0xMDAwWE01LEFtYXpvbixBdWRpbywyOTkuMDAsNC44LDIxODcsMSwyMDI1LTA0LTI4ClNvbnkgV0gtMTAwMFhNNSxGbmFjLEF1ZGlvLDMxOS4wMCw0LjcsNjU0LDEsMjAyNS0wNC0yOApTb255IFdILTEwMDBYTTUsQ2xpZW50LEF1ZGlvLDM0OS4wMCw0LjYsODksMSwyMDI1LTA0LTI4CkJvc2UgUUM0NSxBbWF6b24sQXVkaW8sMjc5LjAwLDQuNSwxNDMyLDEsMjAyNS0wNC0yOApCb3NlIFFDNDUsQ2xpZW50LEF1ZGlvLDI5OS4wMCw0LjQsNDUsMCwyMDI1LTA0LTI4Ck1hY0Jvb2sgQWlyIE0yLEFtYXpvbixJbmZvcm1hdGlxdWUsMTE5OS4wMCw0LjcsMjM0MSwxLDIwMjUtMDQtMjgKTWFjQm9vayBBaXIgTTIsRm5hYyxJbmZvcm1hdGlxdWUsMTI0OS4wMCw0LjYsODc2LDEsMjAyNS0wNC0yOApNYWNCb29rIEFpciBNMixDbGllbnQsSW5mb3JtYXRpcXVlLDEyOTkuMDAsNC43LDM0LDEsMjAyNS0wNC0yOApEZWxsIFhQUyAxMyxBbWF6b24sSW5mb3JtYXRpcXVlLDEwOTkuMDAsNC40LDY1NCwxLDIwMjUtMDQtMjgKRGVsbCBYUFMgMTMsRm5hYyxJbmZvcm1hdGlxdWUsMTEyOS4wMCw0LjMsMjQzLDAsMjAyNS0wNC0yOApBU1VTIFplbkJvb2sgMTQsQW1hem9uLEluZm9ybWF0aXF1ZSw3NDkuMDAsNC4zLDQzMiwxLDIwMjUtMDQtMjgKQVNVUyBaZW5Cb29rIDE0LENsaWVudCxJbmZvcm1hdGlxdWUsNzk5LjAwLDQuMiwxMiwxLDIwMjUtMDQtMjgKU2Ftc3VuZyBRTEVEIDU1LEFtYXpvbixUViw3OTkuMDAsNC41LDE4NzYsMSwyMDI1LTA0LTI4ClNhbXN1bmcgUUxFRCA1NSxGbmFjLFRWLDg0OS4wMCw0LjQsNTQzLDEsMjAyNS0wNC0yOApTYW1zdW5nIFFMRUQgNTUsRGFydHksVFYsODI5LjAwLDQuNSwzMjEsMSwyMDI1LTA0LTI4CkxHIE9MRUQgNTUsQW1hem9uLFRWLDExOTkuMDAsNC44LDk4NywxLDIwMjUtMDQtMjgKTEcgT0xFRCA1NSxDbGllbnQsVFYsMTI5OS4wMCw0LjcsMjMsMSwyMDI1LTA0LTI4ClNvbnkgQnJhdmlhIFhSIDU1LEFtYXpvbixUViwxMDk5LjAwLDQuNiw3NjUsMSwyMDI1LTA0LTI4ClhpYW9taSBSZWRtaSBOb3RlIDEzLEFtYXpvbixTbWFydHBob25lcywyOTkuMDAsNC4yLDIzNDEsMSwyMDI1LTA0LTI4ClhpYW9taSBSZWRtaSBOb3RlIDEzLENsaWVudCxTbWFydHBob25lcywzMjkuMDAsNC4xLDY3LDEsMjAyNS0wNC0yOApPbmVQbHVzIDEyLEFtYXpvbixTbWFydHBob25lcyw2OTkuMDAsNC41LDQzMiwxLDIwMjUtMDQtMjgKSkJMIENoYXJnZSA1LEFtYXpvbixBdWRpbywxNzkuMDAsNC42LDM0NTYsMSwyMDI1LTA0LTI4CkpCTCBDaGFyZ2UgNSxDbGllbnQsQXVkaW8sMTk5LjAwLDQuNSwxNTYsMSwyMDI1LTA0LTI4CkFua2VyIFBvd2VyQ29yZSAyNjgwMCxBbWF6b24sQWNjZXNzb2lyZXMsNTkuOTksNC43LDg3NjUsMSwyMDI1LTA0LTI4CkFua2VyIFBvd2VyQ29yZSAyNjgwMCxDbGllbnQsQWNjZXNzb2lyZXMsNjkuOTksNC42LDIzNCwxLDIwMjUtMDQtMjgKQmVsa2luIENoYXJnZXVyIDY1VyxBbWF6b24sQWNjZXNzb2lyZXMsMzkuOTksNC40LDIzNDEsMSwyMDI1LTA0LTI4CkJlbGtpbiBDaGFyZ2V1ciA2NVcsRm5hYyxBY2Nlc3NvaXJlcyw0NC45OSw0LjMsNDMyLDEsMjAyNS0wNC0yOApCZWxraW4gQ2hhcmdldXIgNjVXLENsaWVudCxBY2Nlc3NvaXJlcyw0OS45OSw0LjMsODksMSwyMDI1LTA0LTI4CkxvZ2l0ZWNoIE1YIE1hc3RlciAzLEFtYXpvbixJbmZvcm1hdGlxdWUsODkuOTksNC44LDQ1MzIsMSwyMDI1LTA0LTI4CkxvZ2l0ZWNoIE1YIE1hc3RlciAzLENsaWVudCxJbmZvcm1hdGlxdWUsOTkuOTksNC43LDE3OCwxLDIwMjUtMDQtMjgKU2Ftc3VuZyBUNyBTU0QgMVRvLEFtYXpvbixJbmZvcm1hdGlxdWUsOTkuOTksNC42LDMyMTAsMSwyMDI1LTA0LTI4ClNhbXN1bmcgVDcgU1NEIDFUbyxGbmFjLEluZm9ybWF0aXF1ZSwxMDkuOTksNC41LDg3NiwxLDIwMjUtMDQtMjgKU2Ftc3VuZyBUNyBTU0QgMVRvLENsaWVudCxJbmZvcm1hdGlxdWUsMTE5Ljk5LDQuNSw0NSwxLDIwMjUtMDQtMjgKQXBwbGUgV2F0Y2ggU2VyaWVzIDksQW1hem9uLE1vbnRyZXMsMzk5LjAwLDQuNiwyMTg3LDEsMjAyNS0wNC0yOApBcHBsZSBXYXRjaCBTZXJpZXMgOSxGbmFjLE1vbnRyZXMsNDE5LjAwLDQuNSw2NTQsMSwyMDI1LTA0LTI4Ckdhcm1pbiBGb3JlcnVubmVyIDI2NSxBbWF6b24sTW9udHJlcyw0NDkuMDAsNC43LDEyMzQsMSwyMDI1LTA0LTI4Ckdhcm1pbiBGb3JlcnVubmVyIDI2NSxDbGllbnQsTW9udHJlcyw0NjkuMDAsNC42LDM0LDEsMjAyNS0wNC0yOApGaXRiaXQgQ2hhcmdlIDYsQW1hem9uLE1vbnRyZXMsMTU5Ljk5LDQuMywzNDU2LDEsMjAyNS0wNC0yOApGaXRiaXQgQ2hhcmdlIDYsQ2xpZW50LE1vbnRyZXMsMTc5Ljk5LDQuMiw1NiwwLDIwMjUtMDQtMjgK" download="data_monitor_export.csv">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 4v-2h14v2H5z"/></svg>
+    Télécharger data_monitor_export.csv
+  </a>
+
+  <h2>Structure du fichier</h2>
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">data_monitor_export.csv</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>A — nom</th><th>B — source</th><th>C — categorie</th><th>D — prix</th><th>E — note</th><th>F — nb_avis</th><th>G — en_stock</th></tr>
+      <tr><td class="rn">1</td><td><strong>nom</strong></td><td><strong>source</strong></td><td><strong>categorie</strong></td><td><strong>prix</strong></td><td><strong>note</strong></td><td><strong>nb_avis</strong></td><td><strong>en_stock</strong></td></tr>
+      <tr><td class="rn">2</td><td>iPhone 15 128Go</td><td>Amazon</td><td>Smartphones</td><td class="hl">849.00</td><td>4.5</td><td>1284</td><td>1</td></tr>
+      <tr><td class="rn">3</td><td>iPhone 15 128Go</td><td>Fnac</td><td>Smartphones</td><td class="hl">869.00</td><td>4.4</td><td>432</td><td>1</td></tr>
+      <tr><td class="rn">4</td><td>Sony WH-1000XM5</td><td class="green">Client</td><td>Audio</td><td class="red">349.00</td><td>4.6</td><td>89</td><td>1</td></tr>
+      <tr><td class="rn">…</td><td colspan="7" style="color:var(--text3);font-style:italic">50 lignes — 4 sources, 6 catégories</td></tr>
+    </table>
+  </div>
+
+  <div class="callout tip"><span class="callout-icon">→</span><span>La colonne <strong>source</strong> est la clé de toute l'analyse. "Client" = votre client, les autres = concurrents. C'est ce qui permet le positionnement comparatif.</span></div>
+
+  <h2>Nettoyer avant d'analyser</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Vérifier les types</div><div class="step-desc">Prix et note doivent être des <strong>nombres</strong> (alignés à droite). Si alignés à gauche → texte → impossible de calculer. Sélectionner la colonne → Données → Convertir.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Supprimer les doublons</div><div class="step-desc">Données → Supprimer les doublons → cocher <strong>nom + source</strong>. Un même produit sur deux sources est légitime — seul le couple nom+source est un vrai doublon.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Repérer les valeurs vides</div><div class="step-desc">Filtre ▼ sur "note" → (Vides). Ce sont des anomalies de scraping à signaler dans le rendu.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Figer la ligne d'en-tête</div><div class="step-desc">Affichage → Figer les volets → Figer la ligne supérieure.</div></div></div>
+  </div>
+
+  <div class="callout warn"><span class="callout-icon">⚠</span><span><strong>Règle d'or :</strong> ne jamais modifier le CSV d'origine. Il représente l'export brut de votre scraper Python — si vous relancez le script, vous régénérerez un nouveau CSV propre. Toutes les transformations se font dans le fichier Excel.</span></div>
+
+  <div class="quiz-block"><div class="quiz-q">Un prix "849.00" est aligné à gauche. Que faire ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p0q1','ko',this)">Élargir la colonne</button><button class="quiz-opt" onclick="iq('p0q1','ok',this)">Données → Convertir pour le typer en nombre</button><button class="quiz-opt" onclick="iq('p0q1','ko',this)">Changer le format en Monétaire</button></div><div class="quiz-fb" id="iqfb-p0q1"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Pourquoi dédupliquer sur nom + source et non sur nom seul ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p0q2','ko',this)">Pour aller plus vite</button><button class="quiz-opt" onclick="iq('p0q2','ok',this)">Un même produit sur deux sources est légitime — seul nom+source identifie un vrai doublon</button><button class="quiz-opt" onclick="iq('p0q2','ko',this)">La source est inutile ici</button></div><div class="quiz-fb" id="iqfb-p0q2"></div></div>
+
+  <div class="nav-row"><span></span><button class="btn btn-primary" onclick="goPage(1)">Tris et filtres →</button></div>
+</div>
+
+<!-- PAGE 1 — Tris, filtres, MFC -->
+<div class="page" id="page1">
+  <div class="page-eyebrow">Fondamentaux 2 / 7</div>
+  <div class="page-h1">Tris, filtres &amp; mise en forme conditionnelle</div>
+  <div class="page-intro">Le tri et le filtre permettent d'explorer sans modifier. La mise en forme conditionnelle rend les patterns visuellement évidents en un coup d'œil.</div>
+
+  <h2>Tris utiles</h2>
+  <table class="card-table">
+    <thead><tr><th>Question</th><th>Trier par</th><th>Ordre</th></tr></thead>
+    <tbody>
+      <tr><td>Produits les plus chers</td><td>prix</td><td>Z→A (décroissant)</td></tr>
+      <tr><td>Meilleurs produits</td><td>note</td><td>Z→A</td></tr>
+      <tr><td>Par catégorie puis par prix</td><td>catégorie puis prix</td><td>Données → Trier → Ajouter un niveau</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Filtres utiles</h2>
+  <table class="card-table">
+    <thead><tr><th>Question</th><th>Filtre</th></tr></thead>
+    <tbody>
+      <tr><td>Produits Client uniquement</td><td>source = "Client"</td></tr>
+      <tr><td>Produits bien notés</td><td>note > 4.5 (Filtres numériques)</td></tr>
+      <tr><td>Produits populaires</td><td>nb_avis > 1000</td></tr>
+      <tr><td>Ruptures de stock</td><td>en_stock = 0</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Mise en forme conditionnelle</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Barres de données sur les prix</div><div class="step-desc">Sélectionner colonne prix → Mise en forme conditionnelle → Barres de données. Visualise l'étendue des prix instantanément.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Nuances de couleurs sur les notes</div><div class="step-desc">Sélectionner colonne note → Nuances de couleurs → vert (haut) à rouge (bas). Les meilleurs produits sautent aux yeux.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Règle personnalisée — produits Client plus chers qu'Amazon</div><div class="step-desc">MFC → Nouvelle règle → Formule : <code>=ET(B2="Client";D2>MOYENNE.SI($B$2:$B$51;"Amazon";$D$2:$D$51))</code> → fond rouge. Identifie visuellement les sur-tarifications.</div></div></div>
+  </div>
+
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">Mise en forme — notes colorées</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>A — nom</th><th>B — source</th><th>D — prix</th><th>E — note</th></tr>
+      <tr><td class="rn">2</td><td>Sony WH-1000XM5</td><td>Amazon</td><td>299</td><td class="green">4.8</td></tr>
+      <tr><td class="rn">3</td><td>Bose QC45</td><td>Client</td><td class="red">299</td><td class="hl">4.4</td></tr>
+      <tr><td class="rn">4</td><td>Fitbit Charge 6</td><td>Client</td><td class="red">179.99</td><td class="red">4.2</td></tr>
+    </table>
+  </div>
+
+  <div class="quiz-block"><div class="quiz-q">Un filtre supprime-t-il des données ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p1q1','ko',this)">Oui</button><button class="quiz-opt" onclick="iq('p1q1','ok',this)">Non — il masque temporairement les lignes, Données → Effacer les restaure</button><button class="quiz-opt" onclick="iq('p1q1','ko',this)">Ça dépend</button></div><div class="quiz-fb" id="iqfb-p1q1"></div></div>
+  <div class="quiz-block"><div class="quiz-q">À quoi sert la nuance de couleurs sur la colonne note ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p1q2','ko',this)">Trier les notes</button><button class="quiz-opt" onclick="iq('p1q2','ok',this)">Rendre bons et mauvais produits visuellement identifiables sans lire chaque chiffre</button><button class="quiz-opt" onclick="iq('p1q2','ko',this)">Calculer la moyenne</button></div><div class="quiz-fb" id="iqfb-p1q2"></div></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(0)">← Retour</button><button class="btn btn-primary" onclick="goPage(2)">Formules essentielles →</button></div>
+</div>
+
+<!-- PAGE 2 — Formules essentielles -->
+<div class="page" id="page2">
+  <div class="page-eyebrow">Fondamentaux 3 / 7</div>
+  <div class="page-h1">Formules essentielles</div>
+  <div class="page-intro">Toute formule commence par <code>=</code>. En Excel français, les arguments sont séparés par des <strong>points-virgules</strong>. Le <code>$</code> fige une référence lors de la copie. On travaille depuis une feuille "Analyse" séparée des données brutes.</div>
+
+  <h2>Formules de base</h2>
+  <table class="card-table">
+    <thead><tr><th>Formule</th><th>Usage</th><th>Exemple concret</th></tr></thead>
+    <tbody>
+      <tr><td>MOYENNE(plage)</td><td>Moyenne d'une plage de valeurs</td><td>=MOYENNE(D2:D51) → prix moyen global</td></tr>
+      <tr><td>MAX(plage)</td><td>Valeur maximale</td><td>=MAX(D2:D51) → produit le plus cher</td></tr>
+      <tr><td>MIN(plage)</td><td>Valeur minimale</td><td>=MIN(D2:D51) → produit le moins cher</td></tr>
+      <tr><td>NBVAL(plage)</td><td>Nombre de cellules non vides</td><td>=NBVAL(A2:A51) → nb de produits total</td></tr>
+      <tr><td>NB.SI(plage;critère)</td><td>Compter selon un critère</td><td>=NB.SI(B2:B51;"Client") → nb produits Client</td></tr>
+      <tr><td>SOMME.SI(plage_crit;crit;plage_val)</td><td>Additionner selon un critère</td><td>=SOMME.SI(C2:C51;"Audio";F2:F51) → total avis Audio</td></tr>
+      <tr><td>MOYENNE.SI(plage_crit;crit;plage_val)</td><td>Moyenne selon un critère</td><td>=MOYENNE.SI(B2:B51;"Client";D2:D51) → prix moyen Client</td></tr>
+      <tr><td>MOYENNE.SI.ENS(plage_val;crit1_plage;crit1;crit2_plage;crit2)</td><td>Moyenne sur plusieurs critères</td><td>=MOYENNE.SI.ENS(D2:D51;B2:B51;"Client";C2:C51;"Audio") → prix moyen Client en Audio</td></tr>
+      <tr><td>NB.SI.ENS(crit1_plage;crit1;crit2_plage;crit2)</td><td>Compter sur plusieurs critères</td><td>=NB.SI.ENS(B2:B51;"Client";E2:E51;"&gt;4.5") → produits Client bien notés</td></tr>
+      <tr><td>GRANDE.VALEUR(plage;k)</td><td>k-ième plus grande valeur</td><td>=GRANDE.VALEUR(D2:D51;1) → 1er prix, =GRANDE.VALEUR(D2:D51;3) → 3e plus cher</td></tr>
+      <tr><td>PETITE.VALEUR(plage;k)</td><td>k-ième plus petite valeur</td><td>=PETITE.VALEUR(E2:E51;1) → note la plus basse</td></tr>
+      <tr><td>ECARTYPE(plage)</td><td>Dispersion des valeurs</td><td>=ECARTYPE(D2:D51) → écart-type des prix (variabilité)</td></tr>
+      <tr><td>MEDIANE(plage)</td><td>Valeur médiane</td><td>=MEDIANE(D2:D51) → prix médian (moins sensible aux extrêmes)</td></tr>
+      <tr><td>RANG(val;plage;0)</td><td>Rang d'une valeur dans une plage</td><td>=RANG(D2;$D$2:$D$51;0) → position du produit dans le classement prix</td></tr>
+      <tr><td>SUPPRESPACE(cellule)</td><td>Supprimer les espaces parasites</td><td>=SUPPRESPACE(A2) → nettoyer les noms de produits</td></tr>
+      <tr><td>MAJUSCULE / MINUSCULE</td><td>Normaliser la casse</td><td>=MAJUSCULE(C2) → harmoniser les catégories</td></tr>
+      <tr><td>ARRONDI(valeur;nb_dec)</td><td>Arrondir un résultat</td><td>=ARRONDI(MOYENNE(D2:D51);2) → prix moyen arrondi à 2 décimales</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Tableau de bord — feuille Analyse</h2>
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">Feuille "Analyse" — KPIs principaux</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>A — Indicateur</th><th>B — Formule</th></tr>
+      <tr><td class="rn">2</td><td>Nb produits total</td><td class="formula">=NBVAL(Données!A2:A1000)</td></tr>
+      <tr><td class="rn">3</td><td>Prix moyen global</td><td class="formula">=ARRONDI(MOYENNE(Données!D2:D1000);2)</td></tr>
+      <tr><td class="rn">4</td><td>Prix médian</td><td class="formula">=MEDIANE(Données!D2:D1000)</td></tr>
+      <tr><td class="rn">5</td><td>Écart-type des prix</td><td class="formula">=ARRONDI(ECARTYPE(Données!D2:D1000);2)</td></tr>
+      <tr><td class="rn">6</td><td>Note moyenne globale</td><td class="formula">=ARRONDI(MOYENNE(Données!E2:E1000);2)</td></tr>
+      <tr><td class="rn">7</td><td>Nb produits Client</td><td class="formula">=NB.SI(Données!B2:B1000;"Client")</td></tr>
+      <tr><td class="rn">8</td><td>Prix moyen Client</td><td class="formula">=MOYENNE.SI(Données!B2:B1000;"Client";Données!D2:D1000)</td></tr>
+      <tr><td class="rn">9</td><td>Prix moyen Amazon</td><td class="formula">=MOYENNE.SI(Données!B2:B1000;"Amazon";Données!D2:D1000)</td></tr>
+      <tr><td class="rn">10</td><td>Écart Client vs Amazon (€)</td><td class="formula">=B8-B9</td></tr>
+      <tr><td class="rn">11</td><td>Écart Client vs Amazon (%)</td><td class="formula">=ARRONDI((B8-B9)/B9*100;1)</td></tr>
+      <tr><td class="rn">12</td><td>Nb produits Client note > 4.5</td><td class="formula">=NB.SI.ENS(Données!B2:B1000;"Client";Données!E2:E1000;"&gt;4.5")</td></tr>
+      <tr><td class="rn">13</td><td>Prix moyen Client Audio</td><td class="formula">=MOYENNE.SI.ENS(Données!D2:D1000;Données!B2:B1000;"Client";Données!C2:C1000;"Audio")</td></tr>
+    </table>
+  </div>
+
+  <div class="callout warn"><span class="callout-icon">⚠</span><span>En Excel français : séparateur d'arguments = <strong>point-virgule</strong>. En anglais : virgule. Si votre Excel est en anglais, MOYENNE.SI.ENS = AVERAGEIFS, NB.SI = COUNTIF, etc.</span></div>
+
+  <div class="quiz-block"><div class="quiz-q">Quelle formule calcule le prix moyen des produits Client de la catégorie "Audio" ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p2q1','ko',this)">=MOYENNE.SI(C2:C51;"Audio";D2:D51)</button><button class="quiz-opt" onclick="iq('p2q1','ok',this)">=MOYENNE.SI.ENS(D2:D51;B2:B51;"Client";C2:C51;"Audio")</button><button class="quiz-opt" onclick="iq('p2q1','ko',this)">=NB.SI(B2:B51;"Client")</button></div><div class="quiz-fb" id="iqfb-p2q1"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Pourquoi préférer MEDIANE à MOYENNE pour les prix ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p2q2','ko',this)">La médiane est plus précise</button><button class="quiz-opt" onclick="iq('p2q2','ok',this)">La médiane est moins sensible aux valeurs extrêmes — un produit à 5000€ déforme la moyenne mais pas la médiane</button><button class="quiz-opt" onclick="iq('p2q2','ko',this)">La médiane se calcule plus vite</button></div><div class="quiz-fb" id="iqfb-p2q2"></div></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(1)">← Retour</button><button class="btn btn-primary" onclick="goPage(3)">Formules conditionnelles →</button></div>
+</div>
+
+<!-- PAGE 3 — SI, SI.ENS, SIERREUR -->
+<div class="page" id="page3">
+  <div class="page-eyebrow">Fondamentaux 4 / 7</div>
+  <div class="page-h1">Formules conditionnelles</div>
+  <div class="page-intro">Les formules conditionnelles calculent des valeurs différentes selon des conditions — classer un produit, signaler une anomalie, comparer automatiquement avec un concurrent.</div>
+
+  <h2>=SI — la base</h2>
+  <p><code>=SI(condition; valeur_si_vrai; valeur_si_faux)</code></p>
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">Colonne "alerte prix" — Client vs marché</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>B — source</th><th>D — prix</th><th>H — alerte</th></tr>
+      <tr><td class="rn">2</td><td>Client</td><td>349</td><td class="red formula">=SI(ET(B2="Client";D2>300);"⚠ Cher";"OK")</td></tr>
+      <tr><td class="rn">3</td><td>Amazon</td><td>299</td><td class="green formula">→ "OK"</td></tr>
+      <tr><td class="rn">4</td><td>Client</td><td>199</td><td class="green formula">→ "OK"</td></tr>
+    </table>
+  </div>
+
+  <h2>=SI.ENS — plusieurs conditions</h2>
+  <p><code>=SI.ENS(cond1; val1; cond2; val2; VRAI; "défaut")</code></p>
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">Segmentation par note</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>E — note</th><th>I — segment</th></tr>
+      <tr><td class="rn">2</td><td>4.8</td><td class="green formula">=SI.ENS(E2>=4.7;"Excellent";E2>=4.4;"Bon";E2>=4.0;"Moyen";VRAI;"Faible")</td></tr>
+      <tr><td class="rn">3</td><td>4.5</td><td class="hl formula">→ "Bon"</td></tr>
+      <tr><td class="rn">4</td><td>4.2</td><td class="formula">→ "Moyen"</td></tr>
+      <tr><td class="rn">5</td><td>3.8</td><td class="red formula">→ "Faible"</td></tr>
+    </table>
+  </div>
+
+  <h2>=SIERREUR — intercepter les erreurs</h2>
+  <p><code>=SIERREUR(formule; "texte si erreur")</code></p>
+  <p>Quand une formule renvoie #N/A ou #DIV/0!, SIERREUR affiche un texte lisible à la place. Toujours entourer les RECHERCHEV de SIERREUR — un produit absent génère #N/A qui se propage partout.</p>
+
+  <div class="quiz-block"><div class="quiz-q">Quelle formule pour classer un produit en "Excellent", "Bon", "Moyen" ou "Faible" ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p3q1','ko',this)">=SI imbriqués</button><button class="quiz-opt" onclick="iq('p3q1','ok',this)">=SI.ENS — elle enchaîne plusieurs conditions proprement</button><button class="quiz-opt" onclick="iq('p3q1','ko',this)">=MOYENNE.SI</button></div><div class="quiz-fb" id="iqfb-p3q1"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Pourquoi entourer RECHERCHEV d'un SIERREUR ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p3q2','ko',this)">Pour accélérer</button><button class="quiz-opt" onclick="iq('p3q2','ok',this)">Un produit absent renvoie #N/A qui bloque tous les calculs en cascade — SIERREUR l'intercepte proprement</button><button class="quiz-opt" onclick="iq('p3q2','ko',this)">SIERREUR est obligatoire</button></div><div class="quiz-fb" id="iqfb-p3q2"></div></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(2)">← Retour</button><button class="btn btn-primary" onclick="goPage(4)">Recherche & croisement →</button></div>
+</div>
+
+<!-- PAGE 4 — RECHERCHEV / XLOOKUP -->
+<div class="page" id="page4">
+  <div class="page-eyebrow">Fondamentaux 5 / 7</div>
+  <div class="page-h1">Recherche &amp; croisement</div>
+  <div class="page-intro">RECHERCHEV et XLOOKUP permettent de récupérer une valeur depuis une autre table — par exemple, trouver le prix Amazon d'un produit pour le comparer au prix Client sur la même ligne.</div>
+
+  <h2>=RECHERCHEV</h2>
+  <p><code>=RECHERCHEV(valeur_cherchée; tableau; numéro_colonne; 0)</code> — le <code>0</code> final = correspondance exacte, toujours.</p>
+
+  <div class="callout info"><span class="callout-icon">💡</span><span><strong>Astuce clé :</strong> créer une colonne "clé" = <code>=A2&B2</code> (nom + source) → identifiant unique "iPhone 15 128GoAmazon". La RECHERCHEV cherche cette clé pour trouver le bon prix par source.</span></div>
+
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">Comparaison Client vs Amazon</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>A — produit</th><th>B — prix Client</th><th>C — prix Amazon</th><th>D — écart €</th><th>E — écart %</th></tr>
+      <tr><td class="rn">2</td><td>MacBook Air M2</td><td>1299</td><td class="formula">=SIERREUR(RECHERCHEV(A2&"Amazon";clé;3;0);"N/A")</td><td class="red formula">=B2-C2</td><td class="red formula">=ARRONDI((B2-C2)/C2*100;1)&"%"</td></tr>
+      <tr><td class="rn">3</td><td>Sony WH-1000XM5</td><td>349</td><td class="formula">→ 299</td><td class="red">+50€</td><td class="red">+16.7%</td></tr>
+    </table>
+  </div>
+
+  <h2>=XLOOKUP — la moderne (Excel 365)</h2>
+  <p><code>=XLOOKUP(valeur; plage_cherche; plage_retourne; "Non trouvé")</code></p>
+  <p>Plus flexible : cherche dans n'importe quelle direction, gère les erreurs nativement dans le 4e argument, ne dépend pas d'un numéro de colonne.</p>
+  <p><code>=XLOOKUP(A2&"Amazon"; clé; prix; "Absent")</code></p>
+
+  <div class="quiz-block"><div class="quiz-q">Pourquoi créer une colonne "clé" = nom & source avant une RECHERCHEV ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p4q1','ko',this)">Pour trier plus vite</button><button class="quiz-opt" onclick="iq('p4q1','ok',this)">Un même produit existe chez plusieurs sources — la clé composée crée un identifiant unique par ligne</button><button class="quiz-opt" onclick="iq('p4q1','ko',this)">RECHERCHEV l'exige</button></div><div class="quiz-fb" id="iqfb-p4q1"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Quel avantage principal de XLOOKUP sur RECHERCHEV ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p4q2','ko',this)">Plus rapide</button><button class="quiz-opt" onclick="iq('p4q2','ok',this)">Gestion native des erreurs, pas de numéro de colonne, recherche dans les deux sens</button><button class="quiz-opt" onclick="iq('p4q2','ko',this)">Disponible sur toutes les versions d'Excel</button></div><div class="quiz-fb" id="iqfb-p4q2"></div></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(3)">← Retour</button><button class="btn btn-primary" onclick="goPage(5)">Tableaux croisés →</button></div>
+</div>
+
+<!-- PAGE 5 — TCD -->
+<div class="page" id="page5">
+  <div class="page-eyebrow">Fondamentaux 6 / 7</div>
+  <div class="page-h1">Tableaux croisés dynamiques</div>
+  <div class="page-intro">Un TCD résume un grand tableau en quelques clics. Il agrège, croise et compare sans modifier les données source. C'est l'outil central de l'analyse Data Monitor.</div>
+
+  <h2>Créer un TCD</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Cliquer dans les données → Insertion → Tableau croisé dynamique → Nouvelle feuille</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Glisser les champs</div><div class="step-desc"><strong>Lignes</strong> = dimension verticale. <strong>Colonnes</strong> = croisement. <strong>Valeurs</strong> = ce qu'on calcule. <strong>Filtres</strong> = filtre global.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Choisir l'agrégation</div><div class="step-desc">Dans Valeurs : clic droit → Paramètres de champ → Moyenne, Nombre, Somme, Max…</div></div></div>
+  </div>
+
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">TCD — Prix moyen par catégorie × source</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>A — catégorie</th><th>B — Amazon</th><th>C — Client</th><th>D — Fnac</th><th>E — Total</th></tr>
+      <tr><td class="rn">2</td><td>Accessoires</td><td>49.99</td><td class="red">63.32</td><td>44.99</td><td>52.77</td></tr>
+      <tr><td class="rn">3</td><td>Audio</td><td>251.50</td><td class="red">324.00</td><td>294.00</td><td>289.83</td></tr>
+      <tr><td class="rn">4</td><td>Informatique</td><td>447.59</td><td class="red">577.49</td><td>629.49</td><td>551.52</td></tr>
+      <tr><td class="rn">5</td><td>Smartphones</td><td>561.50</td><td class="green">329.00</td><td>744.00</td><td>544.83</td></tr>
+    </table>
+  </div>
+
+  <table class="card-table">
+    <thead><tr><th>Question métier</th><th>Lignes</th><th>Colonnes</th><th>Valeurs</th></tr></thead>
+    <tbody>
+      <tr><td>Prix moyen par catégorie et source</td><td>catégorie</td><td>source</td><td>Moyenne de prix</td></tr>
+      <tr><td>Nb produits par catégorie</td><td>catégorie</td><td>—</td><td>Nombre de nom</td></tr>
+      <tr><td>Note moyenne par source</td><td>source</td><td>—</td><td>Moyenne de note</td></tr>
+      <tr><td>Total avis par catégorie</td><td>catégorie</td><td>—</td><td>Somme de nb_avis</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quiz-block"><div class="quiz-q">Pour avoir une ligne par catégorie et une colonne par source, où glisser ces champs ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p5q1','ko',this)">Les deux dans Valeurs</button><button class="quiz-opt" onclick="iq('p5q1','ok',this)">Catégorie dans Lignes, source dans Colonnes</button><button class="quiz-opt" onclick="iq('p5q1','ko',this)">Les deux dans Lignes</button></div><div class="quiz-fb" id="iqfb-p5q1"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Comment mettre à jour un TCD après ajout de données ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="iq('p5q2','ko',this)">Recréer le TCD</button><button class="quiz-opt" onclick="iq('p5q2','ok',this)">Clic droit → Actualiser</button><button class="quiz-opt" onclick="iq('p5q2','ko',this)">Fermer et rouvrir</button></div><div class="quiz-fb" id="iqfb-p5q2"></div></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(4)">← Retour</button><button class="btn btn-primary" onclick="goPage(6)">Graphiques →</button></div>
+</div>
+
+<!-- PAGE 6 — Graphiques & Sparklines -->
+<div class="page" id="page6">
+  <div class="page-eyebrow">Fondamentaux 7 / 7</div>
+  <div class="page-h1">Graphiques &amp; Sparklines</div>
+  <div class="page-intro">Un graphique doit répondre à une seule question. On le crée depuis une sélection de données ou depuis un TCD — dans ce cas il s'appelle un <strong>Graphique croisé dynamique</strong> et se met à jour automatiquement avec le TCD.</div>
+
+  <h2>Créer un graphique depuis des données</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Sélectionner les données</div><div class="step-desc">Sélectionner les colonnes à représenter — par exemple les colonnes "catégorie" et "prix moyen" dans la feuille Analyse. Inclure les en-têtes.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Insertion → Graphiques recommandés</div><div class="step-desc">Excel propose les types adaptés à vos données. Ou choisir manuellement dans "Tous les graphiques".</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Choisir le type</div><div class="step-desc">Histogramme groupé pour comparer des catégories. Courbe pour une évolution dans le temps. Secteurs pour des proportions. Nuage de points pour une corrélation.</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Titrer obligatoirement</div><div class="step-desc">Clic sur "Titre du graphique" → écrire une question précise : <em>"Prix moyen par catégorie — Client vs Amazon (mai 2025)"</em>. Un graphique sans titre n'a aucune valeur dans un rapport.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Déplacer dans une feuille dédiée</div><div class="step-desc">Clic droit sur le graphique → Déplacer le graphique → Nouvelle feuille. Évite d'encombrer la feuille de données.</div></div></div>
+  </div>
+
+  <h2>Créer un graphique depuis un TCD</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Cliquer dans le TCD</div><div class="step-desc">Le TCD doit être sélectionné avant d'insérer le graphique — sinon Excel propose un graphique classique non lié au TCD.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Insertion → Graphique croisé dynamique</div><div class="step-desc">Choisir le type. Pour comparer catégories × sources → Histogramme groupé.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Le graphique se met à jour automatiquement</div><div class="step-desc">Si le TCD change (nouveau filtre, nouvelles données → Actualiser), le graphique suit sans rien refaire.</div></div></div>
+  </div>
+
+  <div class="callout tip"><span class="callout-icon">→</span><span>Pour Data Monitor : créer un TCD "prix moyen par catégorie × source", puis Insertion → Graphique croisé dynamique → Histogramme groupé. En un coup d'œil, on voit où le Client est plus cher ou plus compétitif.</span></div>
+
+  <h2>Quel type pour quelle question</h2>
+  <table class="card-table">
+    <thead><tr><th>Question</th><th>Type</th><th>Pourquoi</th></tr></thead>
+    <tbody>
+      <tr><td>Client plus cher qu'Amazon sur 5 catégories ?</td><td>Histogramme groupé</td><td>Compare des valeurs entre catégories et entre sources côte à côte</td></tr>
+      <tr><td>Évolution du prix d'un produit sur 4 semaines ?</td><td>Courbe</td><td>Montre une évolution dans le temps — axe X = dates</td></tr>
+      <tr><td>Répartition des produits par catégorie ?</td><td>Secteurs (camembert)</td><td>Montre des proportions d'un tout — idéal pour % du catalogue</td></tr>
+      <tr><td>Les produits chers sont-ils mieux notés ?</td><td>Nuage de points</td><td>Révèle une corrélation entre deux variables numériques</td></tr>
+      <tr><td>Répartition des produits par segment de note ?</td><td>Barres empilées</td><td>Compare la composition (% Excellent / Bon / Moyen) entre sources</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Personnaliser un graphique</h2>
+  <div class="def-grid">
+    <div class="def-card"><div class="def-term">Titre et axes</div><div class="def-body">Clic sur le titre → éditer. Clic sur les axes → Format de l'axe → ajuster min/max pour ne pas déformer l'échelle.</div></div>
+    <div class="def-card"><div class="def-term">Étiquettes de données</div><div class="def-body">Clic droit sur une série → Ajouter des étiquettes de données. Affiche la valeur directement sur chaque barre ou point.</div></div>
+    <div class="def-card"><div class="def-term">Couleurs</div><div class="def-body">Clic droit sur une série → Mettre en forme → Remplissage. Utiliser une couleur par source (Client = bleu, Amazon = orange…).</div></div>
+    <div class="def-card"><div class="def-term">Légende</div><div class="def-body">Outils de graphique → Disposition → Légende → choisir la position. Toujours vérifier que les séries sont bien nommées.</div></div>
+  </div>
+
+  <h2>Sparklines — mini-graphiques dans une cellule</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">Sélectionner les données de tendance</div><div class="step-desc">Par exemple : 4 colonnes de prix (S1, S2, S3, S4) sur une ligne = la tendance d'un produit.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Insertion → Sparklines → Courbe (ou Histogramme)</div><div class="step-desc">Indiquer la plage de données et la cellule de destination (à droite du nom du produit).</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Activer les points haut/bas</div><div class="step-desc">Onglet Sparkline → cocher "Point élevé" (vert) et "Point faible" (rouge) pour visualiser les extrêmes de la tendance.</div></div></div>
+  </div>
+
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">Sparklines — tendance prix sur 4 semaines</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>A — produit</th><th>B — S1</th><th>C — S2</th><th>D — S3</th><th>E — S4</th><th>F — tendance</th></tr>
+      <tr><td class="rn">2</td><td>iPhone 15</td><td>849</td><td>839</td><td>829</td><td>819</td><td class="green">📉 baisse</td></tr>
+      <tr><td class="rn">3</td><td>AirPods Pro 2</td><td>249</td><td>249</td><td>259</td><td>269</td><td class="red">📈 hausse</td></tr>
+      <tr><td class="rn">4</td><td>MacBook Air M2</td><td>1199</td><td>1199</td><td>1199</td><td>1199</td><td>→ stable</td></tr>
+    </table>
+  </div>
+
+  <div class="quiz-block">
+    <div class="quiz-q">Quel graphique pour montrer que le Client est plus cher qu'Amazon sur 5 catégories ?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="iq('p6q1','ko',this)">Courbe</button>
+      <button class="quiz-opt" onclick="iq('p6q1','ok',this)">Histogramme groupé — compare des valeurs entre catégories et entre sources</button>
+      <button class="quiz-opt" onclick="iq('p6q1','ko',this)">Secteurs</button>
+    </div>
+    <div class="quiz-fb" id="iqfb-p6q1"></div>
+  </div>
+  <div class="quiz-block">
+    <div class="quiz-q">Pour créer un graphique qui se met à jour automatiquement avec les données, quelle est la bonne méthode ?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="iq('p6q2','ko',this)">Insertion → Graphique depuis les données brutes</button>
+      <button class="quiz-opt" onclick="iq('p6q2','ok',this)">Cliquer dans le TCD → Insertion → Graphique croisé dynamique</button>
+      <button class="quiz-opt" onclick="iq('p6q2','ko',this)">Copier-coller le tableau dans un outil externe</button>
+    </div>
+    <div class="quiz-fb" id="iqfb-p6q2"></div>
+  </div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(5)">← Retour</button><button class="btn btn-primary" onclick="goPage(7)">Analyse des prix →</button></div>
+</div>
+<div class="page" id="page7">
+  <div class="page-eyebrow">Analyse Data Monitor 1 / 3</div>
+  <div class="page-h1">Analyse des prix</div>
+  <div class="page-intro">L'analyse de prix répond à la question principale du client : <em>est-ce que je suis bien positionné par rapport à mes concurrents ?</em></div>
+
+  <h2>1. Positionnement global — tableau de bord</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">TCD : prix moyen par source</div><div class="step-desc">Lignes = source, Valeurs = Moyenne de prix. Qui est le moins cher ? Le plus cher ?</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Calculer l'écart Client vs concurrents</div><div class="step-desc"><code>=ARRONDI((prixClient - prixAmazon) / prixAmazon * 100 ; 1)</code> → "+16.7% vs Amazon"</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Colonne alerte avec SI.ENS</div><div class="step-desc"><code>=SI.ENS(écart>20;"🔴 Écart fort";écart>10;"🟡 Attention";écart>0;"🟢 Léger";VRAI;"✅ Compétitif")</code></div></div></div>
+  </div>
+
+  <h2>2. Positionnement par catégorie</h2>
+  <div class="xl-wrap">
+    <div class="xl-bar"><div class="xl-dot"></div><div class="xl-dot"></div><span class="xl-bar-title">Positionnement prix Client</span></div>
+    <table class="xl-table">
+      <tr><th></th><th>A</th><th>B — Client</th><th>C — Amazon</th><th>D — écart €</th><th>E — écart %</th><th>F — alerte</th></tr>
+      <tr><td class="rn">2</td><td>Accessoires</td><td>63.32</td><td>49.99</td><td class="red">+13.33</td><td class="red">+26.7%</td><td class="red">🔴 Écart fort</td></tr>
+      <tr><td class="rn">3</td><td>Audio</td><td>324.00</td><td>251.50</td><td class="red">+72.50</td><td class="red">+28.8%</td><td class="red">🔴 Écart fort</td></tr>
+      <tr><td class="rn">4</td><td>Smartphones</td><td>329.00</td><td>561.50</td><td class="green">-232.50</td><td class="green">-41.4%</td><td class="green">✅ Compétitif</td></tr>
+    </table>
+  </div>
+
+  <div class="callout info"><span class="callout-icon">💡</span><span><strong>Insight type :</strong> "Le client est en moyenne 28% plus cher qu'Amazon sur Audio et Informatique. En revanche, sur les Smartphones, il est 41% moins cher — segment où il est très compétitif."</span></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(6)">← Retour</button><button class="btn btn-primary" onclick="goPage(8)">Analyse qualité & catalogue →</button></div>
+</div>
+
+<!-- PAGE 8 — Qualité & catalogue -->
+<div class="page" id="page8">
+  <div class="page-eyebrow">Analyse Data Monitor 2 / 3</div>
+  <div class="page-h1">Analyse qualité &amp; catalogue</div>
+  <div class="page-intro">Deux questions fondamentales : les produits du client sont-ils bien perçus ? Et manque-t-il des produits populaires dans son catalogue ?</div>
+
+  <h2>1. Qualité perçue — notes et avis</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-body"><div class="step-title">TCD : note moyenne Client vs marché par catégorie</div><div class="step-desc">Lignes = catégorie, Colonnes = source, Valeurs = Moyenne de note. Identifier les catégories où le Client est sous la moyenne.</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-body"><div class="step-title">Segmentation qualité avec SI.ENS</div><div class="step-desc">Créer une colonne Segment : Excellent (≥4.7), Bon (≥4.4), Moyen (≥4.0), Faible. Puis TCD pour compter les produits Client par segment.</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-body"><div class="step-title">Volume d'avis — popularité</div><div class="step-desc">TCD : Valeurs = Somme de nb_avis par catégorie. Produit à peu d'avis Client mais beaucoup chez Amazon = peu visible ou récent.</div></div></div>
+  </div>
+
+  <h2>2. Gaps catalogue</h2>
+  <div class="step-list">
+    <div class="step-item"><div class="step-num">4</div><div class="step-body"><div class="step-title">Identifier les bestsellers concurrents</div><div class="step-desc">Filtre : source ≠ "Client" ET nb_avis > 2000. Ce sont les références incontournables du marché.</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-body"><div class="step-title">Vérifier leur présence Client avec XLOOKUP</div><div class="step-desc"><code>=SIERREUR(XLOOKUP(A2&"Client";clé;source;"Absent");"Absent")</code> → "Absent" = gap.</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-body"><div class="step-title">Trier les gaps par nb_avis décroissant</div><div class="step-desc">Les 5 premiers = opportunités d'ajout au catalogue les plus prioritaires.</div></div></div>
+  </div>
+
+  <div class="callout info"><span class="callout-icon">💡</span><span><strong>Insight type :</strong> "Le Sony WH-1000XM5 (note 4.8, 2187 avis Amazon) est absent du catalogue Client — c'est le produit audio le mieux noté du marché."</span></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(7)">← Retour</button><button class="btn btn-primary" onclick="goPage(9)">Produire des insights →</button></div>
+</div>
+
+<!-- PAGE 9 — Insights -->
+<div class="page" id="page9">
+  <div class="page-eyebrow">Analyse Data Monitor 3 / 3</div>
+  <div class="page-h1">Produire des insights</div>
+  <div class="page-intro">Un insight = observation chiffrée + interprétation + recommandation. C'est la différence entre un rapport de données et une analyse utile pour le client.</div>
+
+  <div class="def-grid">
+    <div class="def-card"><div class="def-term">1. Observation</div><div class="def-body">Ce que les données montrent, précis et chiffré.</div><div class="def-ex">"Le client est 28% plus cher qu'Amazon sur Audio."</div></div>
+    <div class="def-card"><div class="def-term">2. Interprétation</div><div class="def-body">Ce que ça signifie dans le contexte marché.</div><div class="def-ex">"Ce positionnement premium peut freiner les achats impulsifs."</div></div>
+    <div class="def-card"><div class="def-term">3. Recommandation</div><div class="def-body">Ce que le client devrait faire.</div><div class="def-ex">"Revoir 3 références Audio ou justifier le premium par du contenu."</div></div>
+  </div>
+
+  <h2>Exemples sur nos données</h2>
+  <div class="insight-card"><div class="insight-label">💰 Positionnement prix</div><div class="insight-text"><strong>Obs :</strong> Client 28% plus cher qu'Amazon sur Audio et Informatique.<br><strong>Interp :</strong> Sans valeur ajoutée perceptible (note similaire), cet écart fragilise la compétitivité.<br><strong>Reco :</strong> Aligner 5 références clés ou renforcer la proposition de valeur (garantie, service).</div></div>
+  <div class="insight-card"><div class="insight-label">⭐ Qualité perçue</div><div class="insight-text"><strong>Obs :</strong> Note Client Smartphones 4.1 vs 4.43 marché — écart de 0.33 point.<br><strong>Interp :</strong> Qualité perçue inférieure malgré des prix inférieurs.<br><strong>Reco :</strong> Analyser les avis négatifs pour identifier les axes d'amélioration.</div></div>
+  <div class="insight-card"><div class="insight-label">🔍 Gap catalogue</div><div class="insight-text"><strong>Obs :</strong> Sony WH-1000XM5 (4.8 ★, 2187 avis Amazon) absent du catalogue Client.<br><strong>Interp :</strong> Référence la mieux notée du marché Audio — absence visible.<br><strong>Reco :</strong> Évaluer l'approvisionnement — fort potentiel de conversion.</div></div>
+  <div class="insight-card"><div class="insight-label">✅ Point fort</div><div class="insight-text"><strong>Obs :</strong> Smartphones : Client 41% moins cher qu'Amazon, note comparable.<br><strong>Interp :</strong> Avantage concurrentiel fort sur cette catégorie.<br><strong>Reco :</strong> Mettre en avant la compétitivité prix Smartphones dans les communications marketing.</div></div>
+
+  <div class="callout tip"><span class="callout-icon">→</span><span><strong>Pour le rendu du 13 mai</strong> : 3 insights minimum sur vos données réelles — observation chiffrée (capture Excel), interprétation, recommandation. Les mêmes analyses seront reproduites dans Power BI.</span></div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(8)">← Retour</button><button class="btn btn-primary" onclick="goPage(10)">Quiz →</button></div>
+</div>
+
+<!-- PAGE 10 — Quiz -->
+<div class="page" id="page10">
+  <div class="page-eyebrow">Quiz de validation</div>
+  <div class="page-h1">Quiz — 12 questions</div>
+  <div class="page-intro">Validation des notions de la séance.</div>
+
+  <div class="quiz-block"><div class="quiz-q">Q1 — Un prix aligné à gauche dans Excel signifie quoi ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q1','ko',this)">La colonne est trop étroite</button><button class="quiz-opt" onclick="qa('q1','ok',this)">Excel l'interprète comme du texte — impossible de calculer</button><button class="quiz-opt" onclick="qa('q1','ko',this)">C'est un nombre négatif</button></div><div class="quiz-fb" id="fb-q1"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q2 — Pourquoi dédupliquer sur nom + source ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q2','ko',this)">Le nom seul suffit</button><button class="quiz-opt" onclick="qa('q2','ok',this)">Un même produit sur deux sources est légitime — seul le couple nom+source est un vrai doublon</button><button class="quiz-opt" onclick="qa('q2','ko',this)">La source est inutile</button></div><div class="quiz-fb" id="fb-q2"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q3 — Comment colorer automatiquement les produits Client plus chers qu'Amazon ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q3','ko',this)">Trier par prix</button><button class="quiz-opt" onclick="qa('q3','ok',this)">MFC → Nouvelle règle → Formule : =ET(B2="Client";D2>prix_Amazon)</button><button class="quiz-opt" onclick="qa('q3','ko',this)">Format → Cellules → Rouge</button></div><div class="quiz-fb" id="fb-q3"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q4 — Quelle formule pour le prix moyen des produits Client en catégorie "Audio" ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q4','ko',this)">=MOYENNE.SI(C2:C51;"Audio";D2:D51)</button><button class="quiz-opt" onclick="qa('q4','ok',this)">=MOYENNE.SI.ENS(D2:D51;B2:B51;"Client";C2:C51;"Audio")</button><button class="quiz-opt" onclick="qa('q4','ko',this)">=NB.SI(C2:C51;"Audio")</button></div><div class="quiz-fb" id="fb-q4"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q5 — Pourquoi préférer MEDIANE à MOYENNE pour les prix ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q5','ko',this)">La médiane est plus précise</button><button class="quiz-opt" onclick="qa('q5','ok',this)">La médiane est moins sensible aux valeurs extrêmes — un produit à 5000€ déforme la moyenne</button><button class="quiz-opt" onclick="qa('q5','ko',this)">La médiane se calcule plus vite</button></div><div class="quiz-fb" id="fb-q5"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q6 — Quelle formule pour classer un produit en 4 segments selon sa note ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q6','ko',this)">=SI imbriqués</button><button class="quiz-opt" onclick="qa('q6','ok',this)">=SI.ENS — elle enchaîne plusieurs conditions proprement</button><button class="quiz-opt" onclick="qa('q6','ko',this)">=MOYENNE.SI</button></div><div class="quiz-fb" id="fb-q6"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q7 — Pourquoi entourer RECHERCHEV de SIERREUR ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q7','ko',this)">Pour accélérer</button><button class="quiz-opt" onclick="qa('q7','ok',this)">Un produit absent génère #N/A qui bloque tous les calculs en cascade</button><button class="quiz-opt" onclick="qa('q7','ko',this)">SIERREUR est obligatoire</button></div><div class="quiz-fb" id="fb-q7"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q8 — Dans un TCD, pour croiser catégorie × source, où glisser ces champs ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q8','ko',this)">Les deux dans Valeurs</button><button class="quiz-opt" onclick="qa('q8','ok',this)">Catégorie dans Lignes, source dans Colonnes</button><button class="quiz-opt" onclick="qa('q8','ko',this)">Les deux dans Lignes</button></div><div class="quiz-fb" id="fb-q8"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q9 — Quel graphique pour montrer que le Client est plus cher sur 5 catégories ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q9','ko',this)">Courbe</button><button class="quiz-opt" onclick="qa('q9','ok',this)">Barres groupées</button><button class="quiz-opt" onclick="qa('q9','ko',this)">Secteurs</button></div><div class="quiz-fb" id="fb-q9"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q10 — À quoi servent les Sparklines ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q10','ko',this)">Remplacer les graphiques</button><button class="quiz-opt" onclick="qa('q10','ok',this)">Mini-tendance dans une cellule — idéal pour un tableau de bord compact</button><button class="quiz-opt" onclick="qa('q10','ko',this)">Calculer des statistiques</button></div><div class="quiz-fb" id="fb-q10"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q11 — Comment identifier les bestsellers concurrents absents du catalogue Client ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q11','ko',this)">Trier par prix</button><button class="quiz-opt" onclick="qa('q11','ok',this)">Filtrer concurrents avec nb_avis élevé, puis XLOOKUP pour vérifier leur présence Client</button><button class="quiz-opt" onclick="qa('q11','ko',this)">TCD sur les catégories</button></div><div class="quiz-fb" id="fb-q11"></div></div>
+  <div class="quiz-block"><div class="quiz-q">Q12 — Qu'est-ce qu'un insight (vs un chiffre) ?</div><div class="quiz-opts"><button class="quiz-opt" onclick="qa('q12','ko',this)">Un chiffre plus précis</button><button class="quiz-opt" onclick="qa('q12','ok',this)">Observation chiffrée + interprétation dans le contexte métier + recommandation actionnable</button><button class="quiz-opt" onclick="qa('q12','ko',this)">Un chiffre venant d'un graphique</button></div><div class="quiz-fb" id="fb-q12"></div></div>
+
+  <div id="quiz-final" style="display:none">
+    <div class="final-card">
+      <div class="final-title">Séance validée !</div>
+      <div class="final-sub">Nettoyage, tris, MFC, MOYENNE.SI.ENS, MEDIANE, SI.ENS, SIERREUR, RECHERCHEV, XLOOKUP, TCD, Sparklines, insights — vous êtes prêts pour analyser vos données et préparer Power BI le 13 mai.</div>
+    </div>
+  </div>
+
+  <div class="nav-row"><button class="btn btn-ghost" onclick="goPage(9)">← Retour</button><span></span></div>
+</div>
+
+</main>
+</div>
+<script>
+var cur=0,total=11;
+var qa_done={};
+var qa_fb={
+  q1:{ok:"Exact. Aligné à gauche = texte pour Excel. MOYENNE et SOMME renverront 0. Données → Convertir corrige le type.",ko:"Non. L'alignement indique le type : gauche = texte, droite = nombre. Élargir la colonne ne change rien."},
+  q2:{ok:"Exact. iPhone15-Amazon et iPhone15-Fnac sont deux lignes valides. Seule la combinaison nom+source identifie un vrai doublon.",ko:"Non. Dédupliquer sur le nom seul effacerait des données concurrentes légitimes."},
+  q3:{ok:"Exact. MFC → Nouvelle règle → Formule permet d'appliquer une règle complexe combinant source et prix.",ko:"Non. Le tri change l'ordre, pas la couleur. Il faut la mise en forme conditionnelle avec une formule personnalisée."},
+  q4:{ok:"Exact. MOYENNE.SI.ENS filtre sur plusieurs critères simultanément (source ET catégorie). MOYENNE.SI ne gère qu'un seul critère.",ko:"Non. MOYENNE.SI ne gère qu'un critère. Pour filtrer sur source ET catégorie, il faut MOYENNE.SI.ENS."},
+  q5:{ok:"Exact. La médiane est le point central — 50% des valeurs en dessous, 50% au dessus. Elle n'est pas déformée par les extrêmes comme la moyenne.",ko:"Non. La médiane n'est pas plus précise — elle est plus robuste aux valeurs extrêmes. Un produit à 5000€ fait monter la moyenne sans changer la médiane."},
+  q6:{ok:"Exact. SI.ENS évalue plusieurs conditions dans l'ordre et retourne la valeur de la première condition vraie. VRAI à la fin = valeur par défaut.",ko:"Non. Des SI imbriqués fonctionnent mais sont illisibles au-delà de 3 niveaux. SI.ENS est plus propre et maintenable."},
+  q7:{ok:"Exact. #N/A se propage dans tous les calculs qui dépendent de la cellule. SIERREUR l'intercepte et affiche un texte lisible.",ko:"Non. SIERREUR n'accélère pas les calculs. Son utilité est d'éviter la propagation des erreurs #N/A en cascade."},
+  q8:{ok:"Exact. Lignes = dimension verticale (catégorie), Colonnes = dimension horizontale (source). L'intersection = la valeur calculée.",ko:"Non. Pour croiser deux dimensions, il faut les séparer : une en Lignes, l'autre en Colonnes."},
+  q9:{ok:"Exact. Les barres groupées placent Client, Amazon, Fnac côte à côte pour chaque catégorie — comparaison immédiate.",ko:"Non. Courbe = évolution temporelle. Secteurs = proportions. Barres groupées = comparaison entre catégories."},
+  q10:{ok:"Exact. Les Sparklines tiennent dans une cellule — parfait pour un tableau de bord dense sans multiplier les graphiques.",ko:"Non. Les Sparklines sont complémentaires. Leur avantage : tenir dans une cellule du tableau de données."},
+  q11:{ok:"Exact. Filtrer sur nb_avis élevé identifie les bestsellers, puis XLOOKUP vérifie leur présence côté Client. Les absents = gaps prioritaires.",ko:"Non. Le tri par prix ne détecte pas les gaps. Il faut d'abord identifier les populaires concurrents puis vérifier leur présence Client."},
+  q12:{ok:"Exact. Un chiffre seul n'est pas actionnable. L'insight combine les trois : quoi (chiffre), pourquoi (contexte), et alors (recommandation).",ko:"Non. Un chiffre n'est qu'une donnée brute. L'insight nécessite l'interprétation dans le contexte et une recommandation que le client peut mettre en oeuvre."}
+};
+function qa(qid,res,btn){
+  if(qa_done[qid])return;qa_done[qid]=true;
+  btn.closest('.quiz-opts').querySelectorAll('.quiz-opt').forEach(function(b){b.disabled=true});
+  btn.classList.add(res==='ok'?'correct':'wrong');
+  var fb=document.getElementById('fb-'+qid);
+  fb.textContent=qa_fb[qid][res];
+  fb.className='quiz-fb show '+(res==='ok'?'ok':'ko');
+  if(Object.keys(qa_done).length===12){setTimeout(function(){var el=document.getElementById('quiz-final');el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'nearest'})},400)}
+}
+var iq_done={};
+var iq_fb={
+  'p0q1':{ok:"Exact. Aligné à gauche = texte. Données → Convertir le transforme en nombre.",ko:"Non. Élargir ne change pas le type. Il faut Données → Convertir."},
+  'p0q2':{ok:"Exact. Même produit sur deux sources = deux lignes valides. Seul le couple nom+source est un vrai doublon.",ko:"Non. Sur le nom seul, on effacerait des données concurrentes valides."},
+  'p1q1':{ok:"Correct. Filtre = masquage temporaire. Données → Effacer restaure tout.",ko:"Non. Filtrer ne supprime rien — les lignes restent dans le fichier."},
+  'p1q2':{ok:"Exact. La nuance de couleurs rend les bons et mauvais produits instantanément visibles.",ko:"Non. MFC ne trie pas — elle colore pour faciliter la lecture visuelle."},
+  'p2q1':{ok:"Exact. MOYENNE.SI.ENS filtre sur source ET catégorie simultanément.",ko:"Non. MOYENNE.SI ne gère qu'un critère. Pour deux critères, il faut MOYENNE.SI.ENS."},
+  'p2q2':{ok:"Exact. La médiane n'est pas déformée par les extrêmes — un produit à 5000€ change la moyenne mais pas la médiane.",ko:"Non. Médiane = valeur centrale = robuste aux extrêmes. Pas plus précise, mais plus représentative quand il y a des valeurs aberrantes."},
+  'p3q1':{ok:"Exact. SI.ENS enchaîne plusieurs conditions lisiblement — parfait pour les segmentations.",ko:"Non. SI.ENS est conçu pour ça. Des SI imbriqués fonctionnent mais deviennent vite illisibles."},
+  'p3q2':{ok:"Exact. #N/A se propage dans tous les calculs dépendants. SIERREUR l'intercepte.",ko:"Non. SIERREUR protège contre la propagation des erreurs en cascade."},
+  'p4q1':{ok:"Exact. Clé = nom+source crée un identifiant unique : iPhone15Amazon ≠ iPhone15Fnac.",ko:"Non. Sans clé composée, impossible de distinguer le même produit sur deux sources."},
+  'p4q2':{ok:"Exact. XLOOKUP : pas de numéro de colonne, gestion native des erreurs, recherche bidirectionnelle.",ko:"Non. L'avantage de XLOOKUP est sa flexibilité, pas sa vitesse."},
+  'p5q1':{ok:"Exact. Lignes = dimension verticale, Colonnes = dimension horizontale. L'intersection = valeur calculée.",ko:"Non. Pour croiser, il faut séparer les champs : catégorie en Lignes, source en Colonnes."},
+  'p5q2':{ok:"Exact. Clic droit → Actualiser — pas besoin de recréer.",ko:"Non. Recréer le TCD fait perdre toute la configuration. Clic droit → Actualiser suffit."},
+  'p6q1':{ok:"Exact. Barres groupées = comparaison entre catégories et entre sources — direct et lisible.",ko:"Non. Courbe = temps. Secteurs = proportions. Barres groupées = comparaison catégorielle."},
+  'p6q2':{ok:"Exact. Sparklines dans une cellule = tendance visible sans grand graphique.",ko:"Non. Les Sparklines ne calculent pas — elles visualisent une tendance dans un espace minimal."}
+};
+function iq(qid,res,btn){
+  if(iq_done[qid])return;iq_done[qid]=true;
+  btn.closest('.quiz-opts').querySelectorAll('.quiz-opt').forEach(function(b){b.disabled=true});
+  btn.classList.add(res==='ok'?'correct':'wrong');
+  var fb=document.getElementById('iqfb-'+qid);
+  fb.textContent=iq_fb[qid][res];
+  fb.className='quiz-fb show '+(res==='ok'?'ok':'ko');
+}
+function goPage(n){
+  document.getElementById('page'+cur).classList.remove('active');
+  document.getElementById('nav'+cur).classList.remove('active');
+  document.getElementById('nav'+cur).classList.add('done');
+  cur=n;
+  document.getElementById('page'+n).classList.add('active');
+  document.getElementById('nav'+n).classList.add('active');
+  document.getElementById('nav'+n).classList.remove('done');
+  var pct=Math.round((n/(total-1))*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
